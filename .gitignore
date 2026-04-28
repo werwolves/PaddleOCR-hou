@@ -38,3 +38,9 @@ test_tipc/web/node_modules/
 
 .venv/
 .worktrees/
+
+
+train_data/
+!train_data/deal_data*.ipynb
+checkpoints/
+weights/

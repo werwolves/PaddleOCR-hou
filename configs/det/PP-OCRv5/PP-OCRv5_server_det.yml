@@ -1,23 +1,24 @@
 Global:
   model_name: PP-OCRv5_server_det # To use static model for inference.
-  debug: false
-  use_gpu: true
-  epoch_num: &epoch_num 500
+  debug: True
+  use_gpu: True
+  epoch_num: &epoch_num 300 # 500
   log_smooth_window: 20
   print_batch_step: 10
-  save_model_dir: ./output/PP-OCRv5_server_det
-  save_epoch_step: 10
+  save_model_dir: ./output/PP-OCRv5_server_det-pretrained
+  save_epoch_step: 100 #10 fix by hou
   eval_batch_step:
   - 0
-  - 1500
+  - 27 # 1500 fix by hou
   cal_metric_during_train: false
-  checkpoints:
-  pretrained_model: https://paddle-model-ecology.bj.bcebos.com/paddlex/official_pretrained_model/PPHGNetV2_B4_ocr_det.pdparams
+  checkpoints: 
+  pretrained_model: /home/houshengchao/projects/OCR/PaddleOCR/weights/PP-OCRv5_server_det_pretrained.pdparams
+  # pretrained_model: https://paddle-model-ecology.bj.bcebos.com/paddlex/official_pretrained_model/PPHGNetV2_B4_ocr_det.pdparams
   save_inference_dir: null
   use_visualdl: false
   infer_img: doc/imgs_en/img_10.jpg
   save_res_path: ./checkpoints/det_db/predicts_db.txt
-  distributed: true
+  distributed: False  # fix by hou
 
 Architecture:
   model_type: det
@@ -50,7 +51,7 @@ Optimizer:
   beta2: 0.999
   lr:
     name: Cosine
-    learning_rate: 0.001 #(8*8c)
+    learning_rate: 0.0005 #0.001 #(8*8c)
     warmup_epoch: 2
   regularizer:
     name: L2
@@ -70,9 +71,10 @@ Metric:
 Train:
   dataset:
     name: SimpleDataSet
-    data_dir: ./train_data/icdar2015/text_localization/
+    # data_dir: ./train_data/icdar2015/text_localization/
+    data_dir: ./train_data/det_data_qiyu/
     label_file_list:
-      - ./train_data/icdar2015/text_localization/train_icdar2015_label.txt
+      - ./train_data/det_data_qiyu/train_label.txt
     ratio_list: [1.0]
     transforms:
     - DecodeImage:
@@ -132,15 +134,15 @@ Train:
   loader:
     shuffle: true
     drop_last: false
-    batch_size_per_card: 8
+    batch_size_per_card: 4 # 8 fix by hou
     num_workers: 8
 
 Eval:
   dataset:
     name: SimpleDataSet
-    data_dir: ./train_data/icdar2015/text_localization/
+    data_dir: ./train_data/det_data_qiyu/
     label_file_list:
-      - ./train_data/icdar2015/text_localization/test_icdar2015_label.txt
+      - ./train_data/det_data_qiyu/val_label.txt
     transforms:
     - DecodeImage:
         img_mode: BGR
